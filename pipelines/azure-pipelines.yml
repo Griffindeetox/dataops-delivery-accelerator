@@ -1,0 +1,47 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+      - feature/*
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  pythonVersion: "3.11"
+
+stages:
+  - stage: Validate
+    displayName: Validate
+    jobs:
+      - job: tests
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+            displayName: Install deps
+
+          - script: pytest -q
+            displayName: Run tests
+
+          - script: python tools/local_quality_gate.py data/orders_clean.csv
+            displayName: Run quality gate
+
+  - stage: TerraformPlan
+    displayName: Terraform plan
+    dependsOn: Validate
+    jobs:
+      - job: plan
+        steps:
+          - script: |
+              cd infra/terraform
+              terraform init -input=false
+              terraform fmt -check
+              terraform validate
+              terraform plan -out=tfplan -input=false
+            displayName: Plan

@@ -1,0 +1,5 @@
+order_id,customer_id,amount,currency,created_at
+1,1001,29.99,USD,2025-01-01
+2,1002,0,USD,2025-01-02
+3,1003,15.50,USD,2025-01-03
+4,1002,,USD,2025-01-04
